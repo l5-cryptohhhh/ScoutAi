@@ -1,14 +1,6 @@
-# Blueprint di Render: crea database, backend e frontend con "New > Blueprint".
+# Blueprint di Render: crea backend e frontend (il database sta su Neon, vedi docs/deploy.md) con "New > Blueprint".
 # I valori con "sync: false" si inseriscono a mano nella dashboard: sono segreti o dipendono dagli indirizzi finali.
 # Vedi docs/deploy.md.
-
-databases:
-  # PostgreSQL gratuito di Render. Attenzione: viene cancellato 30 giorni dopo la creazione.
-  - name: scoutai-db
-    plan: free
-    region: frankfurt
-    databaseName: scoutai
-    user: scoutai
 
 services:
   # --- Backend: Spring Boot in un container Docker ---
@@ -23,27 +15,14 @@ services:
     healthCheckPath: /api/v1/leagues
     autoDeploy: true
     envVars:
-      # Collegamento al database: indirizzo interno di Render (stessa regione, veloce, senza passare da internet)
-      - key: SCOUTAI_DB_HOST
-        fromDatabase:
-          name: scoutai-db
-          property: host
-      - key: SCOUTAI_DB_PORT
-        fromDatabase:
-          name: scoutai-db
-          property: port
-      - key: SCOUTAI_DB_NAME
-        fromDatabase:
-          name: scoutai-db
-          property: database
+      # Database PostgreSQL su Neon (gratuito, non scade): si inseriscono a mano dalla dashboard.
+      # SCOUTAI_DB_URL = jdbc:postgresql://<host>/<database>?sslmode=require (ha la precedenza su host/porta/nome)
+      - key: SCOUTAI_DB_URL
+        sync: false
       - key: SCOUTAI_DB_USER
-        fromDatabase:
-          name: scoutai-db
-          property: user
+        sync: false
       - key: SCOUTAI_DB_PASSWORD
-        fromDatabase:
-          name: scoutai-db
-          property: password
+        sync: false
       - key: API_FOOTBALL_KEY
         sync: false
       - key: OPENROUTER_API_KEY
